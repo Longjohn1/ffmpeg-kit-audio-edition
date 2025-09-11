@@ -59,7 +59,7 @@ jobs:
       - name: Build ffmpeg-kit
         run: |
           cd $GITHUB_WORKSPACE
-          chmod +x custom-build.sh
+          chmod +x custom-build.sh android.sh   # <-- fix execute permission
           ./custom-build.sh
 
       # 6️⃣ Upload resulting AAR
