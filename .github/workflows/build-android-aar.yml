@@ -40,8 +40,8 @@ jobs:
           # Accept licenses and install platform + NDK
           yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "platforms;android-24" "ndk;25.1.8937393"
 
-      # 4. Ensure libsndfile uses correct version
-      - name: Clone compatible libsndfile
+      # 4. Clone compatible libsndfile
+      - name: Clone libsndfile
         run: |
           cd $GITHUB_WORKSPACE/src
           rm -rf libsndfile
@@ -62,3 +62,4 @@ jobs:
         with:
           name: ffmpeg-kit-audio-aar
           path: prebuilt/bundle-android-aar/*.aar
+
