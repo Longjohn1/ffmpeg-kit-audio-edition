@@ -1,0 +1,64 @@
+name: Build FFmpegKit Audio AAR
+
+# Trigger on push or manual workflow
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
+      ANDROID_NDK_ROOT: ${{ github.workspace }}/android-sdk/ndk/25.1.8937393
+
+    steps:
+    # 1. Checkout your repo
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    # 2. Install Linux build tools
+    - name: Install build dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y autoconf automake libtool pkg-config \
+                            nasm yasm cmake git build-essential \
+                            unzip wget
+
+    # 3. Download Android SDK command line tools
+    - name: Setup Android SDK & NDK
+      run: |
+        mkdir -p $ANDROID_SDK_ROOT
+        cd $ANDROID_SDK_ROOT
+        wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+        unzip cmdline-tools.zip
+        mkdir -p cmdline-tools
+        mv cmdline-tools/cmdline-tools cmdline-tools/latest
+
+        # Accept licenses and install platform + NDK
+        yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager "platforms;android-24" "ndk;25.1.8937393"
+
+    # 4. Ensure libsndfile uses correct version
+    - name: Clone compatible libsndfile
+      run: |
+        cd $GITHUB_WORKSPACE/src
+        rm -rf libsndfile
+        git clone https://github.com/libsndfile/libsndfile.git
+        cd libsndfile
+        git checkout 1.0.28  # Last version with configure.ac
+
+    # 5. Build FFmpegKit audio AAR
+    - name: Build ffmpeg-kit
+      run: |
+        cd $GITHUB_WORKSPACE
+        chmod +x custom-build.sh
+        ./custom-build.sh
+
+    # 6. Upload resulting AAR
+    - name: Upload AAR artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: ffmpeg-kit-audio-aar
+        path: prebuilt/bundle-android-aar/*.aar
