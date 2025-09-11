@@ -27,11 +27,7 @@ jobs:
                               nasm yasm cmake git build-essential \
                               unzip wget
 
-      # 3. Download Android SDK command line tools
-      - name: Setup Android SDK & NDK
-        run: |
-          mkdir -p $ANDROID_SDK_ROOT
-          cd $ANDROID_SDK_ROOT
+      
           # Download Android SDK command line tools
 - name: Setup Android SDK & NDK
   run: |
